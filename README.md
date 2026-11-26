@@ -9,6 +9,9 @@ Mini web pública para completar el formato de asistencia a capacitaciones
   (scope `drive.file`: la app solo accede a los archivos que crea). Sin
   `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, copia el documento y abre `docs.new` para pegarlo con Ctrl+V.
 
+Cada vez que se toca "Crear en Google Docs" aparece un aviso que recuerda aceptar el permiso de
+Google; el pedido a Google sale recién al tocar "Continuar" en ese aviso.
+
 La descarga de Word y la impresión a PDF están desactivadas.
 El instructivo ("Ayuda") solo explica cómo dar el permiso de Google.
 

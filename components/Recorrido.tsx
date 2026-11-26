@@ -17,8 +17,8 @@ const PASOS: Paso[] = googleDocsDirecto
         titulo: "Tocá “Crear en Google Docs”",
         texto: (
           <>
-            Cuando el formato esté completo, tocá este botón. La primera vez se abre una ventana de Google
-            para que le des permiso a esta página de crear el documento en tu Drive.
+            Cuando el formato esté completo, tocá este botón y después <b>Continuar</b> en el aviso. Se abre
+            una ventana de Google para que le des permiso a esta página de crear el documento en tu Drive.
           </>
         ),
       },

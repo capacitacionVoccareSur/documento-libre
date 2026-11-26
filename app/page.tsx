@@ -34,6 +34,8 @@ export default function Inicio() {
   const [ocupado, setOcupado] = useState<Accion>(null)
   const [aviso, setAviso] = useState<Aviso | null>(null)
   const [ayuda, setAyuda] = useState(false)
+  const [permiso, setPermiso] = useState(false) // aviso previo: hay que aceptar el permiso de Google
+  const botonContinuar = useRef<HTMLButtonElement>(null)
   const timerAviso = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   // Cargar borrador solo en el cliente (la página es estática)
@@ -48,6 +50,15 @@ export default function Inicio() {
     const t = setTimeout(() => guardarBorrador(doc), 400)
     return () => clearTimeout(t)
   }, [doc])
+
+  // Aviso de permiso: foco en "Continuar" y Escape para cerrar
+  useEffect(() => {
+    if (!permiso) return
+    botonContinuar.current?.focus()
+    const tecla = (ev: KeyboardEvent) => { if (ev.key === "Escape") setPermiso(false) }
+    window.addEventListener("keydown", tecla)
+    return () => window.removeEventListener("keydown", tecla)
+  }, [permiso])
 
   const mostrarAviso = useCallback((a: Aviso, ms = 6000) => {
     clearTimeout(timerAviso.current)
@@ -92,7 +103,14 @@ export default function Inicio() {
     )
   }
 
-  const abrirEnGoogleDocs = () => (googleDocsDirecto ? crearGoogleDoc() : copiarParaGoogleDocs())
+  // Con Google directo, primero se avisa que hay que aceptar el permiso; el pedido a
+  // Google sale recién con el clic en "Continuar" (así el navegador no bloquea la ventana).
+  const abrirEnGoogleDocs = () => (googleDocsDirecto ? setPermiso(true) : copiarParaGoogleDocs())
+
+  const continuarConGoogle = () => {
+    setPermiso(false)
+    crearGoogleDoc()
+  }
 
   // Con NEXT_PUBLIC_GOOGLE_CLIENT_ID: se crea el documento en el Drive de quien lo usa
   const crearGoogleDoc = async () => {
@@ -238,6 +256,37 @@ export default function Inicio() {
       </main>
 
       <Recorrido abierto={ayuda} onCerrar={() => setAyuda(false)} />
+
+      {permiso && (
+        <div className="dialogo-fondo" onClick={(ev) => { if (ev.target === ev.currentTarget) setPermiso(false) }}>
+          <div className="dialogo" role="dialog" aria-modal="true" aria-labelledby="permiso-titulo" aria-describedby="permiso-texto">
+            <div className="flex items-start gap-3">
+              <span className="icono-suave shrink-0"><IconoCandado /></span>
+              <div className="flex-1">
+                <h2 id="permiso-titulo" className="titulo-app text-base">Aceptá el permiso de Google</h2>
+                <div id="permiso-texto" className="mt-1.5 text-[13.5px] leading-relaxed">
+                  Para crear el documento en tu Google Drive, Google te va a pedir permiso. En la ventana que se
+                  abre, elegí tu cuenta y tocá <b>Continuar</b>. Sin ese permiso no se puede crear el documento.
+                  <span className="texto-2 mt-2 block">
+                    La página solo puede ver los archivos que ella crea, no el resto de tu Drive.
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                className="marco-ayuda mr-auto"
+                onClick={() => { setPermiso(false); setAyuda(true) }}
+              >¿Cómo dar el permiso?</button>
+              <button type="button" className="btn btn-fantasma" onClick={() => setPermiso(false)}>Cancelar</button>
+              <button ref={botonContinuar} type="button" className="btn btn-primario" onClick={continuarConGoogle}>
+                <IconoExterno />Continuar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {aviso && (
         <div role="status" className="aviso">
