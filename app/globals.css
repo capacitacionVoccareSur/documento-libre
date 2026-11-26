@@ -180,8 +180,8 @@ body { font-family: var(--font-ui), system-ui, sans-serif; }
 .contenido img:hover { outline: 2px solid var(--accent); }
 
 /* ── Marcas de plantilla ─────────────────────────────────────────────────────
-   Solo en pantalla (clase .editable). imprimir() la quita y el Word / Google Docs
-   se generan aparte, así que nada de esto llega al documento final. */
+   Solo en pantalla (clase .editable). El documento de Google Docs se genera
+   aparte, así que nada de esto llega al documento final. */
 .pagina.editable .campo:placeholder-shown,
 .pagina.editable .contenido:empty {
   background:

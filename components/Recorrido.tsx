@@ -4,83 +4,75 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { IconoCerrar } from "./Iconos"
 import { googleDocsDirecto } from "@/lib/google-docs"
 
-// Instructivo paso a paso: ilumina una parte de la pantalla, sombrea el resto y
-// explica qué hacer ahí. Cada paso apunta a elementos con data-tour="…"; si un paso
-// apunta a varios, ilumina el rectángulo que los contiene a todos.
+// Instructivo paso a paso: cómo dar el permiso de Google para crear el documento.
+// Un paso con destino ilumina los elementos con ese selector (data-tour="…") y
+// sombrea el resto; sin destino, la tarjeta va centrada (pasa en la ventana de Google).
 
-interface Paso { destino: string; titulo: string; texto: React.ReactNode }
+interface Paso { destino?: string; titulo: string; texto: React.ReactNode }
 
-const PASOS: Paso[] = [
-  {
-    destino: ".marco-borrador",
-    titulo: "Esto es un borrador",
-    texto: (
-      <>
-        La hoja replica la plantilla RE-VOC-TR-02. El marco y las marcas de color son solo una guía: no
-        salen en el documento final. Lo que escribís se guarda solo en este navegador.
-      </>
-    ),
-  },
-  {
-    destino: '[data-tour="fecha"]',
-    titulo: "Fecha",
-    texto: "Hacé clic en el día, el mes o el año para elegir la fecha. Por defecto es la de hoy.",
-  },
-  {
-    destino: '[data-tour="datos"]',
-    titulo: "Datos de la capacitación",
-    texto: "Completá el título, el responsable y las horas de inicio y finalización. Los campos en rosa son los que faltan llenar.",
-  },
-  {
-    destino: '[data-tour="desarrollo"]',
-    titulo: "Desarrollo del tema",
-    texto: "Escribilo acá o pegalo desde Word o Google Docs. También podés arrastrar o pegar imágenes.",
-  },
-  {
-    destino: ".barra",
-    titulo: "Formato del desarrollo",
-    texto: "Con esta barra le das negrita, cursiva o subrayado, armás subtítulos y listas, o insertás una imagen.",
-  },
-  {
-    destino: '[data-tour="asistentes"]',
-    titulo: "Asistentes",
-    texto: (
-      <>
-        Nombre y operación de cada persona, una por fila. Con <b>+ Agregar asistente</b>, debajo de la hoja,
-        sumás filas; para quitar una, pasá el mouse por encima y tocá la ×.
-      </>
-    ),
-  },
-  {
-    destino: '[data-tour="generar"]',
-    titulo: "Generá el documento",
-    texto: (
-      <ul className="recorrido-lista">
-        <li><b>Descargar Word:</b> un .docx con el formato oficial.</li>
-        <li>
-          <b>Google Docs:</b>{" "}
-          {googleDocsDirecto
-            ? "se crea en tu Google Drive y se abre solo. La primera vez, Google te pide permiso."
-            : "se copia el documento; pegalo con Ctrl + V en la pestaña que se abre."}
-        </li>
-        <li><b>PDF:</b> en la ventana de impresión elegí “Guardar como PDF”.</li>
-        <li className="texto-2">Al generar, los datos del formato se registran para el seguimiento de capacitaciones.</li>
-      </ul>
-    ),
-  },
-  {
-    destino: '[data-tour="limpiar"]',
-    titulo: "Limpiar borrador",
-    texto: "Cuando termines, borrá todo para empezar otro documento. Si fue sin querer, lo recuperás con Deshacer en el aviso que aparece.",
-  },
-]
+const PASOS: Paso[] = googleDocsDirecto
+  ? [
+      {
+        destino: '[data-tour="generar"]',
+        titulo: "Tocá “Crear en Google Docs”",
+        texto: (
+          <>
+            Cuando el formato esté completo, tocá este botón. La primera vez se abre una ventana de Google
+            para que le des permiso a esta página de crear el documento en tu Drive.
+          </>
+        ),
+      },
+      {
+        titulo: "Elegí tu cuenta de Google",
+        texto: (
+          <>
+            En la ventana de Google, elegí la cuenta donde querés guardar el documento.
+            <span className="texto-2 mt-2 block">
+              ¿No aparece la ventana? El navegador la bloqueó: tocá el aviso de ventana bloqueada en la barra
+              de direcciones, elegí <b>permitir siempre</b> para este sitio y volvé a tocar el botón.
+            </span>
+          </>
+        ),
+      },
+      {
+        titulo: "Aceptá el permiso",
+        texto: (
+          <>
+            Google te muestra qué va a poder hacer la página: ver y editar <b>solo los archivos de Google
+            Drive que ella crea</b>. No ve el resto de tu Drive. Si aparece una casilla, marcala, y tocá{" "}
+            <b>Continuar</b>.
+          </>
+        ),
+      },
+      {
+        destino: '[data-tour="generar"]',
+        titulo: "Listo",
+        texto: (
+          <>
+            El documento se crea en tu Google Drive y se abre en una pestaña nueva. Las próximas veces Google
+            ya no vuelve a preguntar: como mucho te pide elegir la cuenta.
+            <span className="texto-2 mt-2 block">
+              Si cerraste la ventana sin aceptar, no pasa nada: tocá el botón otra vez.
+            </span>
+          </>
+        ),
+      },
+    ]
+  : [
+      {
+        destino: '[data-tour="generar"]',
+        titulo: "Tocá “Crear en Google Docs”",
+        texto: "Se copia el documento y se abre uno nuevo en tu cuenta de Google: pegalo con Ctrl + V.",
+      },
+    ]
 
 const MARGEN = 8 // aire alrededor de lo iluminado
 const BORDE = 16 // distancia mínima a los bordes de la ventana
 
 type Caja = { top: number; left: number; width: number; height: number }
 
-function medir(selector: string): Caja | null {
+function medir(selector?: string): Caja | null {
+  if (!selector) return null
   const r = [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect()).filter((x) => x.width > 0 && x.height > 0)
   if (!r.length) return null
   const top = Math.min(...r.map((x) => x.top))
@@ -177,7 +169,12 @@ export default function Recorrido({ abierto, onCerrar }: { abierto: boolean; onC
     <>
       {/* Bloquea los clics en la página mientras dura el recorrido */}
       <div className="recorrido-bloqueo" aria-hidden />
-      <div className="recorrido-foco" aria-hidden style={caja ?? { top: vista.h / 2, left: vista.w / 2, width: 0, height: 0 }} />
+      {/* Sin destino: solo el sombreado, sin el anillo de foco */}
+      <div
+        className="recorrido-foco"
+        aria-hidden
+        style={caja ?? { top: vista.h / 2, left: vista.w / 2, width: 0, height: 0, boxShadow: "0 0 0 9999px rgb(25 36 65 / .6)" }}
+      />
       <div
         ref={tarjeta}
         className="recorrido-tarjeta"

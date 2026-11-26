@@ -16,14 +16,8 @@ export const IconoDocumento = (p: P) => (
 export const IconoNuevo = (p: P) => (
   <Base {...p}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M12 11v6M9 14h6" /></Base>
 )
-export const IconoDescargar = (p: P) => (
-  <Base {...p}><path d="M12 4v11" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></Base>
-)
 export const IconoExterno = (p: P) => (
   <Base {...p}><path d="M14 4h6v6" /><path d="M20 4 11 13" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></Base>
-)
-export const IconoImprimir = (p: P) => (
-  <Base {...p}><path d="M7 9V4h10v5" /><rect x="4" y="9" width="16" height="7" rx="2" /><path d="M7 14h10v6H7z" /></Base>
 )
 export const IconoCandado = (p: P) => (
   <Base {...p}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></Base>

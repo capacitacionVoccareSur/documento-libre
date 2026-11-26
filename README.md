@@ -3,24 +3,24 @@
 Mini web pública para completar el formato de asistencia a capacitaciones
 **RE-VOC-TR-02**, sin iniciar sesión y sin depender del Google Drive de nadie:
 
-- **Word (.docx)**: se genera en el navegador rellenando la plantilla original
-  (`public/plantilla/reporte.docx`, exportada de Google Docs), así que el resultado
-  es idéntico al formato oficial.
-- **Google Docs**: sube ese mismo .docx al Google Drive de quien usa la app, convertido a
-  Google Docs, y lo abre. La primera vez Google pide permiso (scope `drive.file`: la app solo
-  accede a los archivos que crea). Sin `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, copia el documento y
-  abre `docs.new` para pegarlo con Ctrl+V.
-- **PDF**: usa el diálogo de impresión del navegador ("Guardar como PDF").
+- **Google Docs** (única salida): en el navegador se genera un .docx rellenando la plantilla
+  original (`public/plantilla/reporte.docx`, exportada de Google Docs), se sube al Google Drive
+  de quien usa la app convertido a Google Docs, y se abre. La primera vez Google pide permiso
+  (scope `drive.file`: la app solo accede a los archivos que crea). Sin
+  `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, copia el documento y abre `docs.new` para pegarlo con Ctrl+V.
+
+La descarga de Word y la impresión a PDF están desactivadas.
+El instructivo ("Ayuda") solo explica cómo dar el permiso de Google.
 
 El borrador se guarda automáticamente en el navegador (`localStorage`).
 
 ## Registro en Google Sheets
 
-Cada vez que alguien descarga el Word, copia a Google Docs o imprime, se agrega una
+Cada vez que alguien crea el documento en Google Docs, se agrega una
 fila en la pestaña **Registros Web** de la planilla de voccare-app (no toca "Registros" ni
 "Postulantes"): fecha, título, responsable, horas,
 asistentes, desarrollo del tema (texto), cantidad de imágenes y un ID por documento
-(varias descargas del mismo documento comparten ID).
+(varias creaciones del mismo documento comparten ID).
 
 La app no guarda credenciales: envía los datos a un **Google Apps Script** publicado
 como aplicación web, que corre con la cuenta dueña de la planilla.
@@ -111,10 +111,10 @@ Publicadas en la raíz de un dominio, no necesitan `BASE_PATH`:
 | `components/Editor.tsx` | Editor del "Desarrollo del tema" y su barra de formato (pegado saneado, imágenes) |
 | `lib/documento.ts` | Modelo del documento, valores por defecto y borrador local |
 | `lib/html.ts` | Saneado del HTML pegado y normalización de imágenes a PNG/JPEG |
-| `lib/exportar-word.ts` | Rellena la plantilla original .docx (marcadores, filas de asistentes, contenido e imágenes) |
-| `lib/exportar-html.ts` | HTML con estilos en línea para Google Docs, e impresión de la hoja |
+| `lib/exportar-word.ts` | Rellena la plantilla original .docx (marcadores, filas de asistentes, contenido e imágenes); es lo que se sube a Google Docs |
+| `lib/exportar-html.ts` | HTML con estilos en línea para pegar en Google Docs (modo sin `NEXT_PUBLIC_GOOGLE_CLIENT_ID`) |
 | `lib/google-docs.ts` | Permiso de Google (GIS) y subida del .docx a Drive como Google Docs |
-| `components/Recorrido.tsx` | Instructivo paso a paso ("¿Cómo se usa?"): ilumina cada parte (`data-tour`) y sombrea el resto |
+| `components/Recorrido.tsx` | Instructivo paso a paso de cómo dar el permiso de Google; ilumina el botón (`data-tour`) y sombrea el resto |
 | `lib/registro.ts` | Envío de cada documento generado al Apps Script de la planilla |
 | `apps-script/Registro.gs` | Script que agrega las filas en Google Sheets |
 | `public/plantilla/` | Plantilla original, logo y franja del pie |

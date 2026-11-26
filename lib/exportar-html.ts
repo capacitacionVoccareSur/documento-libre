@@ -1,7 +1,6 @@
 // HTML del documento final, replicando la plantilla RE-VOC-TR-02.
 // - Portapapeles (Google Docs): tablas en flujo normal con estilos en línea,
 //   que es lo que Google Docs respeta al pegar. Fuente Proxima Nova (Docs la incluye).
-// - Impresión / PDF: la misma maqueta exacta de la hoja en pantalla.
 
 import { partesFecha, type Documento } from "./documento"
 import { ruta } from "./ruta"
@@ -120,52 +119,4 @@ export async function copiarAlPortapapeles(doc: Documento): Promise<void> {
   sel.removeAllRanges()
   contenedor.remove()
   if (!ok) throw new Error("El navegador no permitió copiar")
-}
-
-// ── Impresión / PDF: copia estática de la hoja en pantalla ───────────────────
-
-export function imprimir(): void {
-  const original = document.querySelector<HTMLElement>(".pagina")
-  if (!original) return
-  const copia = original.cloneNode(true) as HTMLElement
-  copia.classList.remove("editable") // sin las marcas de plantilla de la pantalla
-  // Inputs → texto, editor → contenido estático
-  copia.querySelectorAll("input").forEach((i) => {
-    if (i.type === "date") { i.remove(); return }
-    const s = document.createElement("span")
-    s.textContent = i.value // cloneNode conserva el valor actual de los inputs
-    s.style.fontWeight = getComputedStyle(i).fontWeight
-    i.replaceWith(s)
-  })
-  copia.querySelectorAll("[contenteditable]").forEach((e) => e.removeAttribute("contenteditable"))
-  copia.querySelectorAll(".quitar-fila").forEach((b) => b.remove())
-
-  const estilos = [...document.querySelectorAll('style, link[rel="stylesheet"]')].map((n) => n.outerHTML).join("")
-  const iframe = document.createElement("iframe")
-  iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0"
-  document.body.appendChild(iframe)
-  const w = iframe.contentWindow!
-  w.document.open()
-  w.document.write(`<!doctype html><html class="${document.documentElement.className}"><head><meta charset="utf-8"><title>${esc(document.title)}</title>${estilos}
-<style>@page{size:letter;margin:0}html,body{background:#fff!important;margin:0}.pagina{box-shadow:none!important}.contenido:empty::before{content:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>
-</head><body>${copia.outerHTML}</body></html>`)
-  w.document.close()
-  const lanzar = () => {
-    w.focus()
-    w.print()
-    setTimeout(() => iframe.remove(), 1000)
-  }
-  const listo = () => Promise.all([...Array.from(w.document.images).map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r }))), w.document.fonts?.ready])
-  setTimeout(() => listo().then(lanzar), 100)
-}
-
-export function descargar(blob: Blob, nombre: string): void {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement("a")
-  a.href = url
-  a.download = nombre
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 2000)
 }

@@ -10,10 +10,8 @@ import {
   IconoCandado,
   IconoCerrar,
   IconoCheck,
-  IconoDescargar,
   IconoDocumento,
   IconoExterno,
-  IconoImprimir,
   IconoLimpiar,
 } from "@/components/Iconos"
 import {
@@ -21,14 +19,13 @@ import {
   cargarBorrador,
   documentoNuevo,
   guardarBorrador,
-  nombreArchivo,
   type Documento,
 } from "@/lib/documento"
-import { copiarAlPortapapeles, descargar, imprimir } from "@/lib/exportar-html"
+import { copiarAlPortapapeles } from "@/lib/exportar-html"
 import { registrarGeneracion } from "@/lib/registro"
 import { crearEnGoogleDocs, ErrorGoogle, googleDocsDirecto, precargarGoogle } from "@/lib/google-docs"
 
-type Accion = "word" | "gdocs" | "pdf" | null
+type Accion = "gdocs" | null
 type Aviso = { titulo: string; detalle?: React.ReactNode; tipo: "ok" | "error" }
 
 export default function Inicio() {
@@ -95,22 +92,6 @@ export default function Inicio() {
     )
   }
 
-  const exportarWord = async () => {
-    setOcupado("word")
-    try {
-      const { generarWord } = await import("@/lib/exportar-word")
-      const blob = await generarWord(doc)
-      descargar(blob, `${nombreArchivo(doc)}.docx`)
-      registrarGeneracion(doc, "Word")
-      mostrarAviso({ titulo: "Documento descargado", detalle: "Abrilo con Word, LibreOffice o subilo a Google Drive.", tipo: "ok" })
-    } catch (err) {
-      console.error(err)
-      mostrarAviso({ titulo: "No se pudo generar el Word", detalle: "Probá de nuevo en unos segundos.", tipo: "error" })
-    } finally {
-      setOcupado(null)
-    }
-  }
-
   const abrirEnGoogleDocs = () => (googleDocsDirecto ? crearGoogleDoc() : copiarParaGoogleDocs())
 
   // Con NEXT_PUBLIC_GOOGLE_CLIENT_ID: se crea el documento en el Drive de quien lo usa
@@ -139,7 +120,7 @@ export default function Inicio() {
         cancelado: ["No se dio permiso a Google", "Para crear el documento hace falta aceptar el permiso en la ventana de Google."],
         bloqueado: ["El navegador bloqueó la ventana de Google", "Permití las ventanas emergentes para este sitio y volvé a tocar Google Docs."],
         "sin-cargar": ["Google todavía no terminó de cargar", "Esperá unos segundos y volvé a intentar."],
-        subida: ["No se pudo crear en Google Docs", "Probá de nuevo, o descargá el Word y subilo a Google Drive."],
+        subida: ["No se pudo crear en Google Docs", "Probá de nuevo en unos segundos."],
       }
       const [titulo, detalle] = textos[motivo]
       mostrarAviso({
@@ -173,19 +154,9 @@ export default function Inicio() {
       )
     } catch (err) {
       console.error(err)
-      mostrarAviso({ titulo: "Tu navegador no permitió copiar", detalle: "Descargá el Word y subilo a Google Drive.", tipo: "error" })
+      mostrarAviso({ titulo: "Tu navegador no permitió copiar", detalle: "Probá de nuevo desde otro navegador, como Chrome o Edge.", tipo: "error" })
     } finally {
       setOcupado(null)
-    }
-  }
-
-  const exportarPdf = () => {
-    setOcupado("pdf")
-    try {
-      imprimir()
-      registrarGeneracion(doc, "PDF")
-    } finally {
-      setTimeout(() => setOcupado(null), 800)
     }
   }
 
@@ -203,12 +174,8 @@ export default function Inicio() {
           </div>
           <nav className="flex flex-wrap items-center gap-1.5" aria-label="Acciones del documento">
             <button className="btn btn-fantasma" onClick={() => setAyuda(true)}><IconoAyuda />Ayuda</button>
-            <button className="btn btn-fantasma" onClick={exportarPdf} data-tour="generar" disabled={!!ocupado}><IconoImprimir />PDF</button>
-            <button className="btn" onClick={abrirEnGoogleDocs} disabled={!!ocupado} data-tour="generar">
-              <IconoExterno />{ocupado === "gdocs" ? (googleDocsDirecto ? "Creando…" : "Copiando…") : "Google Docs"}
-            </button>
-            <button className="btn btn-primario" onClick={exportarWord} disabled={!!ocupado} data-tour="generar">
-              <IconoDescargar />{ocupado === "word" ? "Generando…" : "Descargar Word"}
+            <button className="btn btn-primario" onClick={abrirEnGoogleDocs} disabled={!!ocupado} data-tour="generar">
+              <IconoExterno />{ocupado === "gdocs" ? (googleDocsDirecto ? "Creando…" : "Copiando…") : "Crear en Google Docs"}
             </button>
           </nav>
         </div>
@@ -227,8 +194,8 @@ export default function Inicio() {
         <div className="marco-borrador">
           <div className="marco-etiqueta">
             <span className="marco-sello">Borrador</span>
-            <span className="mr-auto">Vista previa de la plantilla. El documento final se crea al descargarlo.</span>
-            <button type="button" className="marco-ayuda" onClick={() => setAyuda(true)}>¿Cómo se usa?</button>
+            <span className="mr-auto">Vista previa de la plantilla. El documento final se crea en Google Docs.</span>
+            <button type="button" className="marco-ayuda" onClick={() => setAyuda(true)}>¿Cómo dar el permiso?</button>
             <button type="button" className="marco-limpiar" onClick={limpiar} data-tour="limpiar">
               <IconoLimpiar />Limpiar borrador
             </button>
@@ -243,13 +210,17 @@ export default function Inicio() {
 
         <section className="mt-8 grid w-full max-w-[870px] gap-3 text-[13px] sm:grid-cols-3">
           {[
-            { icono: <IconoDescargar />, titulo: "Word", texto: "Un .docx listo para Word, LibreOffice o Google Drive." },
             {
               icono: <IconoExterno />,
               titulo: "Google Docs",
               texto: googleDocsDirecto
                 ? "Se crea en tu Google Drive y se abre solo. La primera vez, Google te pide permiso."
                 : "Se copia el documento y se abre uno nuevo en tu cuenta.",
+            },
+            {
+              icono: <IconoCheck />,
+              titulo: "Solo lo que crea",
+              texto: "El permiso de Google solo deja a esta página ver los documentos que ella crea, no el resto de tu Drive.",
             },
             { icono: <IconoCandado />, titulo: "Sin cuentas", texto: "No hace falta registrarse. Al generar, se registran los datos del formato." },
           ].map((t) => (

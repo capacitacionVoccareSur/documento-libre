@@ -8,7 +8,7 @@ const figtree = Figtree({ variable: "--f-figtree", subsets: ["latin"], weight: [
 
 export const metadata: Metadata = {
   title: "Documento Libre",
-  description: "Completá el formato de asistencia a capacitaciones y descargalo en Word, PDF o abrilo en Google Docs. Sin cuentas ni permisos.",
+  description: "Completá el formato de asistencia a capacitaciones y crealo en tu Google Docs, sin registrarte.",
   // Herramienta interna: que no aparezca en buscadores
   robots: { index: false, follow: false },
 }

@@ -1,6 +1,6 @@
 // Crea el documento directamente en el Google Drive de quien usa la app.
 //
-// Se genera el mismo .docx que "Descargar Word" (plantilla original) y se sube a
+// Se genera un .docx rellenando la plantilla original (lib/exportar-word.ts) y se sube a
 // Drive pidiendo la conversión a Google Docs. El permiso lo da la propia cuenta de
 // Google de la persona (ventana de Google, scope drive.file: la app solo ve los
 // archivos que ella misma crea). No hay servidor ni credenciales guardadas: el token
